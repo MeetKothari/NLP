@@ -12,7 +12,7 @@ Right now this repo has our comparison templates and presentation feedback. We h
 - `goemotions_per_label_comparison.csv` — precision, recall, and F1 for each of the 28 labels, with space for our scores and test support.
 - `prof-feedback.md` — feedback from our presentation about class overlap and rare classes.
 
-The published per-label and macro scores come from Table 4 of [Demszky et al. (2020)](https://aclanthology.org/2020.acl-main.372.pdf). The micro F1 of 0.51 comes from [Park et al. (2021), Table 2](https://aclanthology.org/2021.findings-emnlp.219.pdf), which attributes it to the original BERT baseline. The published numbers are rounded to two decimal places.
+The published per-label and macro scores come from Table 4 of [Demszky et al. (2020)](https://aclanthology.org/2020.acl-main.372.pdf). The micro F1 of 0.51 comes from [Alvarez-Gonzalez et al. (2021), Table 2](https://aclanthology.org/2021.findings-emnlp.219.pdf), which attributes it to the original BERT baseline. The published numbers are rounded to two decimal places.
 
 ## How we're evaluating
 
