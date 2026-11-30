@@ -1,36 +1,40 @@
-# Emotion Classification of Reddit Comments
+# Reddit Emotion Classification
 
-This COMP 4420/5420 project at UMass Lowell studies multi-label emotion classification on Reddit comments. The planned model uses TF-IDF features and one-vs-rest logistic regression to predict 27 emotions and neutral. It will be compared with the published BERT-base results in [Demszky et al., GoEmotions (2020)](https://aclanthology.org/2020.acl-main.372/), with particular attention to hard-to-identify and rare emotions.
+This is our COMP 4420/5420 project at UMass Lowell. We want to see how well a simple, interpretable model can identify emotions in Reddit comments. A comment can express more than one emotion, so we're treating this as a multi-label classification problem with 27 emotions plus neutral.
 
-The repository currently contains comparison templates and presentation feedback. It does not yet contain the model, data, or measured project results.
+Our plan is to train a one-vs-rest logistic regression model using TF-IDF features and compare it with the BERT baseline from [GoEmotions](https://aclanthology.org/2020.acl-main.372/). We also want to look closely at which emotions the model struggles with, especially the less common ones.
 
-## Repository files
+Right now this repo has our comparison templates and presentation feedback. We haven't added the model, dataset, or our results yet.
 
-- `goemotions_overall_comparison.csv` — published aggregate scores and empty columns for project scores and differences.
-- `goemotions_per_label_comparison.csv` — published precision, recall, and F1 for all 28 labels, with empty columns for project results and test support.
-- `prof-feedback.md` — presentation feedback on class overlap and analysis of low-prevalence classes.
+## What's here
 
-The published per-label scores and macro scores are from Table 4 of [Demszky et al.](https://aclanthology.org/2020.acl-main.372.pdf). The reported micro F1 of 0.51 is attributed to that baseline by [Park et al. (2021), Table 2](https://aclanthology.org/2021.findings-emnlp.219.pdf); it is not in the original Table 4. Published values are rounded to two decimals.
+- `goemotions_overall_comparison.csv` — the published aggregate scores, with space for our results.
+- `goemotions_per_label_comparison.csv` — precision, recall, and F1 for each of the 28 labels, with space for our scores and test support.
+- `prof-feedback.md` — feedback from our presentation about class overlap and rare classes.
 
-## Evaluation plan
+The published per-label and macro scores come from Table 4 of [Demszky et al. (2020)](https://aclanthology.org/2020.acl-main.372.pdf). The micro F1 of 0.51 comes from [Park et al. (2021), Table 2](https://aclanthology.org/2021.findings-emnlp.219.pdf), which attributes it to the original BERT baseline. The published numbers are rounded to two decimal places.
 
-Use the [GoEmotions dataset](https://huggingface.co/datasets/google-research-datasets/go_emotions) simplified train, validation, and test splits, retaining all 28 labels. Train on the training split, select model settings and classification thresholds on validation data, and reserve the test split for final evaluation. Report macro F1 as the primary metric, alongside micro F1, macro precision and recall, Hamming loss, and per-label precision, recall, F1, and support. Macro averages should include all 28 labels, including neutral. Record the zero-division convention.
+## How we're evaluating
 
-The published BERT scores are a reference benchmark. Before claiming a controlled 1:1 comparison, verify the dataset version, test IDs, label handling, thresholding, and evaluation code against the paper. Differences against rounded published values are approximate. Hamming loss has no published comparison in these files; lower is better for Hamming loss, while higher is better for the other listed metrics.
+We'll use the simplified [GoEmotions dataset](https://huggingface.co/datasets/google-research-datasets/go_emotions) and its train, validation, and test splits. We'll train on the training split, tune the model and classification thresholds on validation, and use the held-out test split for final results.
 
-## How to update results
+Our main metric is macro F1 across all 28 labels, including neutral. We'll also report micro F1, macro precision and recall, Hamming loss, and per-label precision, recall, F1, and support. We'll record how we handle zero-division cases.
 
-1. Evaluate the final model on the held-out test split. Enter scores as decimals from 0 to 1 in the `our_` columns of both CSVs. Per-label `our_support` is the count of test comments with that true label. Leave missing values blank; zero is a real result.
-2. In Excel or Google Sheets, import the overall CSV and enter `=IF(OR(B2="",C2=""),"",C2-B2)` in D2, then fill down. Hamming loss remains blank because there is no published value.
-3. Import the per-label CSV and enter `=IF(OR(D2="",H2=""),"",H2-D2)` in I2, then fill down. Negative differences indicate a lower F1 than the published result.
-4. Save the completed CSVs and record the dataset revision and test IDs, model and TF-IDF settings, validation threshold method, zero-division convention, test sample count, evaluation date, and code commit alongside the results. Keep full precision in the project scores; round only for display.
+The published BERT scores give us a reference point. Before calling this a controlled 1:1 comparison, we need to check the dataset version, test IDs, label handling, thresholds, and evaluation code against the paper. Differences from the published scores are approximate because those scores are rounded. We don't have a published Hamming loss in the CSV; lower is better for that metric, while higher is better for the others.
 
-CSV files do not preserve charts or spreadsheet formatting. Save a spreadsheet copy to retain those. If using a script, compute the difference columns as project score minus published score, leaving them blank when either value is missing.
+## Updating the results
 
-## Suggested visualizations
+1. After running the final test evaluation, enter our scores as decimals between 0 and 1 in the `our_` columns of both CSVs. Per-label `our_support` is the number of test comments with that true label. Leave missing values blank — zero means an actual score of zero.
+2. In Excel or Google Sheets, import the overall CSV. Enter `=IF(OR(B2="",C2=""),"",C2-B2)` in D2 and fill it down. Hamming loss stays blank because there's no published value in the file.
+3. Import the per-label CSV. Enter `=IF(OR(D2="",H2=""),"",H2-D2)` in I2 and fill it down. A negative difference means our F1 is lower than the published result.
+4. Save the completed CSVs and record the dataset revision and test IDs, model and TF-IDF settings, validation threshold method, zero-division convention, test sample count, evaluation date, and code commit with the results. Keep full precision in our scores and round for display.
 
-For the main report, use a grouped bar chart comparing published BERT and the project model for macro F1, micro F1, macro precision, and macro recall. Use a 0–1 y-axis and label each bar. Show Hamming loss separately because there is no published value to compare.
+CSV files don't retain charts or spreadsheet formatting, so save a spreadsheet copy if we want to keep those. If we calculate differences in code instead, use our score minus the published score and leave the result blank when either value is missing.
 
-For the error analysis, use a per-label F1 heatmap: one row per emotion and two columns (published BERT and project model), with a fixed 0–1 color scale. Sort rows by project F1 or by support and show the test support beside each label; rare classes can have unstable scores. Alternatively, a sorted horizontal dot plot of the two F1 values makes the size and direction of differences easier to read. Leave missing scores blank rather than coloring them as zero. Do not interpret this two-model heatmap as a confusion matrix: a multilabel confusion analysis requires predictions and gold labels, which the summary CSVs do not contain.
+## Ideas for presenting results
 
-Presentation feedback also suggests inspecting high-loss training examples for overlapping labels and doing a closer analysis of low-prevalence classes. Keep such exploratory analysis separate from the final held-out test evaluation.
+For the overall comparison, a grouped bar chart should work well: one bar for BERT and one for our model for each of macro F1, micro F1, macro precision, and macro recall. Use a 0–1 axis and show Hamming loss separately.
+
+For the per-label results, we could use a heatmap with one row per emotion and columns for BERT and our model, using a fixed 0–1 color scale. A sorted horizontal dot plot would also make differences easy to see. Either way, we should include test support so readers can see which classes are rare, and leave missing scores blank. These summary scores don't contain the predictions and gold labels needed for a confusion analysis.
+
+We also got feedback to inspect high-loss training examples for overlapping labels and take a closer look at low-prevalence classes. We'll keep that exploratory work separate from the final held-out test evaluation.
