@@ -38,3 +38,19 @@ For the overall comparison, a grouped bar chart should work well: one bar for BE
 For the per-label results, we could use a heatmap with one row per emotion and columns for BERT and our model, using a fixed 0–1 color scale. A sorted horizontal dot plot would also make differences easy to see. Either way, we should include test support so readers can see which classes are rare, and leave missing scores blank. These summary scores don't contain the predictions and gold labels needed for a confusion analysis.
 
 We also got feedback to inspect high-loss training examples for overlapping labels and take a closer look at low-prevalence classes. We'll keep that exploratory work separate from the final held-out test evaluation.
+
+## Project structure
+
+```text
+NLP/
+├── README.md                              # Project overview and evaluation notes
+├── prof-feedback.md                       # Feedback from the proposal presentation
+├── goemotions_overall_comparison.csv      # Overall metric comparison vs. published BERT
+├── goemotions_per_label_comparison.csv    # Per-label comparison vs. published BERT
+├── requirements.txt                       # Python dependencies
+├── .gitignore                             # Ignores .venv, cache files, and large outputs
+├── train.py                               # Train & tune TF-IDF + OvR logistic regression (train/val)
+├── analyze.py                             # Error analysis: class overlap & low-prevalence classes
+├── evaluate.py                            # Held-out test evaluation, CSV updates, and plots
+└── outputs/                               # Generated artifacts, summaries, and figures
+```
