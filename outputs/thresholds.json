@@ -1,6 +1,36 @@
 {
-  "threshold_method": "global_val_tuned_0.10",
-  "zero_division": 0,
+  "threshold_method": "per_class_tuned",
+  "global_threshold": 0.11,
+  "thresholds": {
+    "admiration": 0.22,
+    "amusement": 0.12,
+    "anger": 0.12,
+    "annoyance": 0.11,
+    "approval": 0.13,
+    "caring": 0.15,
+    "confusion": 0.2,
+    "curiosity": 0.17,
+    "desire": 0.23,
+    "disappointment": 0.1,
+    "disapproval": 0.07,
+    "disgust": 0.27,
+    "embarrassment": 0.05,
+    "excitement": 0.2,
+    "fear": 0.09,
+    "gratitude": 0.18,
+    "grief": 0.11,
+    "joy": 0.14,
+    "love": 0.13,
+    "nervousness": 0.05,
+    "optimism": 0.22,
+    "pride": 0.04,
+    "realization": 0.21,
+    "relief": 0.02,
+    "remorse": 0.08,
+    "sadness": 0.22,
+    "surprise": 0.09,
+    "neutral": 0.28
+  },
   "label_names": [
     "admiration",
     "amusement",
@@ -31,6 +61,7 @@
     "surprise",
     "neutral"
   ],
+  "zero_division": 0,
   "model_settings": {
     "tfidf": {
       "lowercase": true,
@@ -42,41 +73,11 @@
       "sublinear_tf": true
     },
     "logreg": {
-      "C": 1.0,
+      "C": 3.0,
       "class_weight": null,
       "solver": "lbfgs",
       "max_iter": 1000,
       "random_state": 42
     }
-  },
-  "thresholds": {
-    "admiration": 0.1,
-    "amusement": 0.1,
-    "anger": 0.1,
-    "annoyance": 0.1,
-    "approval": 0.1,
-    "caring": 0.1,
-    "confusion": 0.1,
-    "curiosity": 0.1,
-    "desire": 0.1,
-    "disappointment": 0.1,
-    "disapproval": 0.1,
-    "disgust": 0.1,
-    "embarrassment": 0.1,
-    "excitement": 0.1,
-    "fear": 0.1,
-    "gratitude": 0.1,
-    "grief": 0.1,
-    "joy": 0.1,
-    "love": 0.1,
-    "nervousness": 0.1,
-    "optimism": 0.1,
-    "pride": 0.1,
-    "realization": 0.1,
-    "relief": 0.1,
-    "remorse": 0.1,
-    "sadness": 0.1,
-    "surprise": 0.1,
-    "neutral": 0.1
   }
 }
