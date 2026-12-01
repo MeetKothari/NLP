@@ -30,6 +30,7 @@ DATASET_NAME = "google-research-datasets/go_emotions"
 DATASET_CONFIG = "simplified"
 OUTPUTS_DIR = Path("outputs")
 RARE_CLASSES = ["grief", "pride", "relief", "nervousness", "embarrassment"]
+CANDIDATE_THRESHOLDS = [round(float(t), 2) for t in np.arange(0.10, 0.56, 0.05)]
 
 
 def load_train_val():
@@ -71,6 +72,9 @@ def evaluate(y_true, y_pred, label_names):
         {
             "emotion": label_names,
             "support": support.astype(int),
+            "tp": ((y_true == 1) & (y_pred == 1)).sum(axis=0).astype(int),
+            "fp": ((y_true == 0) & (y_pred == 1)).sum(axis=0).astype(int),
+            "fn": ((y_true == 1) & (y_pred == 0)).sum(axis=0).astype(int),
             "precision": prec,
             "recall": rec,
             "f1": f1,
@@ -110,7 +114,6 @@ def main():
         "max_iter": 1000,
         "random_state": 42,
     }
-    threshold = 0.5
 
     pipeline = Pipeline(
         steps=[
@@ -122,7 +125,7 @@ def main():
         ]
     )
 
-    print("Training baseline TF-IDF + OvR Logistic Regression...")
+    print("Training unigram TF-IDF + OvR Logistic Regression...")
     t0 = time.perf_counter()
     pipeline.fit(X_train, Y_train)
     vocab_size = len(pipeline.named_steps["tfidf"].vocabulary_)
@@ -130,28 +133,98 @@ def main():
 
     train_probs = pipeline.predict_proba(X_train)
     val_probs = pipeline.predict_proba(X_val)
-    train_preds = (train_probs >= threshold).astype(np.int8)
-    val_preds = (val_probs >= threshold).astype(np.int8)
 
-    overall, per_label = evaluate(Y_val, val_preds, label_names)
+    # Sweep global threshold on validation (no retraining needed)
+    rows = []
+    best_f1 = -1.0
+    best_t = 0.5
+    best_per_label = None
+    baseline_per_label = None
 
-    print(f"\nValidation results (threshold={threshold}):")
-    for metric, value in overall.items():
-        print(f"  {metric:<16}: {value:.4f}")
+    for t in CANDIDATE_THRESHOLDS:
+        val_preds_t = (val_probs >= t).astype(np.int8)
+        overall_t, per_label_t = evaluate(Y_val, val_preds_t, label_names)
+        bottom5_f1 = float(
+            per_label_t.loc[per_label_t["emotion"].isin(RARE_CLASSES), "f1"].mean()
+        )
 
-    print("\nLowest-prevalence classes (validation):")
+        rows.append(
+            {
+                "run_name": "v0_baseline" if t == 0.5 else f"v0_thresh_{t:.2f}",
+                "ngram_range": str(tfidf_params["ngram_range"]),
+                "min_df": tfidf_params["min_df"],
+                "C": logreg_params["C"],
+                "class_weight": str(logreg_params["class_weight"]),
+                "threshold": t,
+                **overall_t,
+                "bottom5_macro_f1": bottom5_f1,
+            }
+        )
+
+        if t == 0.5:
+            baseline_per_label = per_label_t
+        if overall_t["macro_f1"] > best_f1:
+            best_f1 = overall_t["macro_f1"]
+            best_t = t
+            best_per_label = per_label_t
+
+    results_df = pd.DataFrame(rows)
+    print("\n=== Global Threshold Sweep (Validation) ===")
+    display_cols = [
+        "threshold",
+        "macro_precision",
+        "macro_recall",
+        "macro_f1",
+        "micro_f1",
+        "hamming_loss",
+        "bottom5_macro_f1",
+    ]
     print(
-        per_label[per_label["emotion"].isin(RARE_CLASSES)]
-        .sort_values("support")
-        .to_string(index=False)
+        results_df[display_cols].to_string(
+            index=False, float_format=lambda x: f"{x:.4f}"
+        )
     )
 
-    joblib.dump(pipeline, OUTPUTS_DIR / "model.joblib")
+    baseline_f1 = float(
+        results_df.loc[results_df["threshold"] == 0.5, "macro_f1"].iloc[0]
+    )
+    print(
+        f"\nBest global threshold: {best_t:.2f} "
+        f"(val Macro F1: {best_f1:.4f} vs. {baseline_f1:.4f} at 0.50)"
+    )
 
+    print(f"\n=== Bottom-5 Rare Classes: Baseline (0.50) vs. Best ({best_t:.2f}) ===")
+    rare_cmp = (
+        baseline_per_label[baseline_per_label["emotion"].isin(RARE_CLASSES)][
+            ["emotion", "support", "f1"]
+        ]
+        .rename(columns={"f1": "f1_0.50"})
+        .merge(
+            best_per_label[["emotion", "tp", "fp", "fn", "precision", "recall", "f1"]],
+            on="emotion",
+        )
+        .sort_values("support")
+    )
+    print(rare_cmp.to_string(index=False, float_format=lambda x: f"{x:.4f}"))
+
+    # Save full threshold sweep + baseline vs. best per-label tables
+    results_df.to_csv(OUTPUTS_DIR / "val_results.csv", index=False)
+    baseline_per_label.sort_values("emotion").to_csv(
+        OUTPUTS_DIR / "val_per_label_baseline.csv", index=False
+    )
+    best_per_label.sort_values("emotion").to_csv(
+        OUTPUTS_DIR / "val_per_label_best.csv", index=False
+    )
+
+    # Save model, winning threshold, and train/val predictions at the winning threshold
+    train_preds_best = (train_probs >= best_t).astype(np.int8)
+    val_preds_best = (val_probs >= best_t).astype(np.int8)
+
+    joblib.dump(pipeline, OUTPUTS_DIR / "model.joblib")
     with open(OUTPUTS_DIR / "thresholds.json", "w", encoding="utf-8") as f:
         json.dump(
             {
-                "threshold_method": f"fixed_{threshold}",
+                "threshold_method": f"global_val_tuned_{best_t:.2f}",
                 "zero_division": 0,
                 "label_names": label_names,
                 "model_settings": {
@@ -161,7 +234,7 @@ def main():
                     },
                     "logreg": logreg_params,
                 },
-                "thresholds": {name: float(threshold) for name in label_names},
+                "thresholds": {name: float(best_t) for name in label_names},
             },
             f,
             indent=2,
@@ -173,7 +246,7 @@ def main():
         X_train,
         Y_train,
         train_probs,
-        train_preds,
+        train_preds_best,
         label_names,
     )
     save_preds_parquet(
@@ -182,29 +255,13 @@ def main():
         X_val,
         Y_val,
         val_probs,
-        val_preds,
+        val_preds_best,
         label_names,
     )
 
-    val_summary = {
-        "run_name": "v0_baseline",
-        "ngram_range": str(tfidf_params["ngram_range"]),
-        "min_df": tfidf_params["min_df"],
-        "C": logreg_params["C"],
-        "class_weight": str(logreg_params["class_weight"]),
-        "threshold": threshold,
-        **overall,
-        "bottom5_macro_f1": float(
-            per_label.loc[per_label["emotion"].isin(RARE_CLASSES), "f1"].mean()
-        ),
-    }
-    pd.DataFrame([val_summary]).to_csv(OUTPUTS_DIR / "val_results.csv", index=False)
-    per_label.sort_values("emotion").to_csv(
-        OUTPUTS_DIR / "val_per_label.csv", index=False
-    )
-
     print(
-        "\nSaved outputs/model.joblib, thresholds.json, preds_train.parquet, preds_val.parquet, val_results.csv, and val_per_label.csv"
+        "\nSaved val_results.csv, val_per_label_baseline.csv, val_per_label_best.csv, "
+        "model.joblib, thresholds.json, and preds_{train,val}.parquet to outputs/."
     )
 
 
