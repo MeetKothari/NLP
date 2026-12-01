@@ -27,7 +27,7 @@ from sklearn.pipeline import Pipeline
 
 DATASET = "google-research-datasets/go_emotions"
 OUTPUT = Path("outputs")
-NGRAMS = ((1, 1), (1, 2), (1, 3))
+NGRAMS = ((1, 1), (2, 2), (3, 3))
 C_VALUES = (0.1, 0.3, 1.0, 3.0, 10.0)
 THRESHOLDS = np.r_[0, 0.001, 0.002, 0.005, np.arange(1, 100) / 100, 1.0]
 RARE_LABELS = {"grief", "pride", "relief", "nervousness", "embarrassment"}
