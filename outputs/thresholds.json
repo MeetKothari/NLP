@@ -1,0 +1,82 @@
+{
+  "threshold_method": "fixed_0.5",
+  "zero_division": 0,
+  "label_names": [
+    "admiration",
+    "amusement",
+    "anger",
+    "annoyance",
+    "approval",
+    "caring",
+    "confusion",
+    "curiosity",
+    "desire",
+    "disappointment",
+    "disapproval",
+    "disgust",
+    "embarrassment",
+    "excitement",
+    "fear",
+    "gratitude",
+    "grief",
+    "joy",
+    "love",
+    "nervousness",
+    "optimism",
+    "pride",
+    "realization",
+    "relief",
+    "remorse",
+    "sadness",
+    "surprise",
+    "neutral"
+  ],
+  "model_settings": {
+    "tfidf": {
+      "lowercase": true,
+      "ngram_range": [
+        1,
+        1
+      ],
+      "min_df": 2,
+      "sublinear_tf": true
+    },
+    "logreg": {
+      "C": 1.0,
+      "class_weight": null,
+      "solver": "lbfgs",
+      "max_iter": 1000,
+      "random_state": 42
+    }
+  },
+  "thresholds": {
+    "admiration": 0.5,
+    "amusement": 0.5,
+    "anger": 0.5,
+    "annoyance": 0.5,
+    "approval": 0.5,
+    "caring": 0.5,
+    "confusion": 0.5,
+    "curiosity": 0.5,
+    "desire": 0.5,
+    "disappointment": 0.5,
+    "disapproval": 0.5,
+    "disgust": 0.5,
+    "embarrassment": 0.5,
+    "excitement": 0.5,
+    "fear": 0.5,
+    "gratitude": 0.5,
+    "grief": 0.5,
+    "joy": 0.5,
+    "love": 0.5,
+    "nervousness": 0.5,
+    "optimism": 0.5,
+    "pride": 0.5,
+    "realization": 0.5,
+    "relief": 0.5,
+    "remorse": 0.5,
+    "sadness": 0.5,
+    "surprise": 0.5,
+    "neutral": 0.5
+  }
+}

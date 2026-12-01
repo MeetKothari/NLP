@@ -1,0 +1,2 @@
+run_name,ngram_range,min_df,C,class_weight,threshold,macro_precision,macro_recall,macro_f1,micro_f1,hamming_loss,bottom5_macro_f1
+v0_baseline,"(1, 1)",2,1.0,None,0.5,0.5881898206926094,0.17424292170018646,0.24034967246507283,0.4158811134523677,0.03466773734927071,0.06811145510835913
