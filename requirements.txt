@@ -1,5 +1,6 @@
 datasets
 joblib
+matplotlib
 numpy
 pandas
 pyarrow
