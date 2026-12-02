@@ -36,6 +36,7 @@ This reads the experiment and validation CSVs and writes `outputs/figures/staged
 
 - `train.py` — training, staged model selection, threshold tuning, and validation outputs.
 - `plot_staged_tuning.py` — creates the four-panel tuning figure.
+- `compare_results.py` — joins our saved metrics with the published BERT scores.
 - `evaluate.py` and `analyze.py` — placeholders for test evaluation and error analysis.
 - `requirements.txt` — training dependencies; `.gitignore` excludes environments, model files, and Parquet predictions.
 - `prof-feedback.md` — feedback about class overlap and rare emotions.
@@ -44,10 +45,21 @@ This reads the experiment and validation CSVs and writes `outputs/figures/staged
 - `outputs/validation/` — aggregate and per-label validation metrics. Training also generates a local `predictions.parquet` here.
 - `outputs/thresholds.json` and `outputs/run_info.json` — selected thresholds and settings, split fingerprints, and run metadata.
 - `outputs/figures/` — the saved tuning figure in PDF and PNG formats.
+- `outputs/comparison/` — generated overall and per-label comparisons, labeled by split and method.
 
 Training also generates `outputs/model.joblib` and `outputs/analysis/train_predictions.parquet`. Those files and the validation Parquet file are ignored by Git, so they must be generated locally. The Parquet files contain comment IDs and text, plus `y_true_<emotion>`, `y_prob_<emotion>`, and `y_pred_<emotion>` columns.
 
 ## Updating the comparison
+
+To compare the existing validation results with the published BERT test scores, run `python compare_results.py` from the repo root. This writes `outputs/comparison/validation_overall.csv` and `validation_per_label.csv`, using the `per_class_tuned` method by default. These are preliminary: we selected the model and thresholds on validation, while BERT's scores are from test. Pass `--method global_tuned` or `--method default_0.50` to compare another validation method. The same split's output files are overwritten on each run.
+
+After test evaluation is implemented, provide its results explicitly (the script does not evaluate the model):
+
+```bash
+python compare_results.py --split test --metrics outputs/test/metrics.csv --per-label outputs/test/per_label_metrics.csv --method per_class_tuned
+```
+
+The paths above are examples; use the actual test output paths. Both inputs must use the same column names as their counterparts in `outputs/validation/`, including `method`, and the per-label file must contain all 28 labels. The script writes separate `test_overall.csv` and `test_per_label.csv` files and calculates differences as our score minus the published score. It does not verify that supplied files actually came from the test split, so check their provenance. Use `--output-dir` to choose another destination.
 
 Once test evaluation is implemented and the final model is fixed, evaluate on the held-out test split. Our primary metric is macro F1 across all 28 labels, including neutral. Also report micro F1, macro precision and recall, Hamming loss, and per-label precision, recall, F1, and support. The training code uses `zero_division=0`.
 
