@@ -383,55 +383,106 @@ def plot_prevalence_vs_f1(results_df):
     print(f"\nPrevalence chart saved to: {output_file}")
     plt.show()
 
+
 def plot_rare_class_metrics(results_df):
-    """Compare precision, recall, and F1 for rare emotions."""
+    """Compare all emotions, highlighting low-prevalence classes."""
 
-    rare = results_df[results_df["emotion"].isin(LOW_PREVALENCE_CLASSES)].copy()
+    results = results_df.sort_values("train_support").copy()
 
-    rare = rare.sort_values("train_support")
+    fig, ax = plt.subplots(figsize=(16, 9))
 
-    x = np.arange(len(rare))
+    x = np.arange(len(results))
     width = 0.25
 
-    fig, ax = plt.subplots(figsize=(12, 7))
+    # Identify which emotions are low-prevalence.
+    rare_mask = results["emotion"].isin(LOW_PREVALENCE_CLASSES)
 
+    # Plot all emotions in neutral colors.
     ax.bar(
-        x - width,
-        rare["precision"],
+        x[~rare_mask] - width,
+        results.loc[~rare_mask, "precision"],
         width,
-        label="Precision"
+        label="Precision",
+        color="lightgray"
     )
 
     ax.bar(
-        x,
-        rare["recall"],
+        x[~rare_mask],
+        results.loc[~rare_mask, "recall"],
         width,
-        label="Recall"
+        label="Recall",
+        color="silver"
     )
 
     ax.bar(
-        x + width,
-        rare["f1_score"],
+        x[~rare_mask] + width,
+        results.loc[~rare_mask, "f1_score"],
         width,
-        label="F1 Score"
+        label="F1 Score",
+        color="darkgray"
+    )
+
+    # Highlight the six low-prevalence emotions.
+    ax.bar(
+        x[rare_mask] - width,
+        results.loc[rare_mask, "precision"],
+        width,
+        color="tab:blue"
+    )
+
+    ax.bar(
+        x[rare_mask],
+        results.loc[rare_mask, "recall"],
+        width,
+        color="tab:orange"
+    )
+
+    ax.bar(
+        x[rare_mask] + width,
+        results.loc[rare_mask, "f1_score"],
+        width,
+        color="tab:green"
     )
 
     ax.set_xticks(x)
-    ax.set_xticklabels(rare["emotion"])
+    ax.set_xticklabels(
+        results["emotion"],
+        rotation=55,
+        ha="right"
+    )
+
     ax.set_ylim(0, 1)
     ax.set_ylabel("Score")
     ax.set_xlabel("Emotion")
-    ax.set_title("Validation Performance of Low-Prevalence Emotions")
-    ax.legend()
+    ax.set_title(
+        "Precision, Recall, and F1 Across All Emotions\n"
+        "Highlighted: Low-Prevalence Classes"
+    )
+
+    # Create metric legend and prevalence legend.
+    from matplotlib.patches import Patch
+
+    legend_items = [
+        Patch(facecolor="tab:blue", label="Precision (rare classes)"),
+        Patch(facecolor="tab:orange", label="Recall (rare classes)"),
+        Patch(facecolor="tab:green", label="F1 (rare classes)"),
+        Patch(facecolor="lightgray", label="Other emotions")
+    ]
+
+    ax.legend(handles=legend_items)
     ax.grid(axis="y", alpha=0.3)
 
     plt.tight_layout()
 
-    output_file = Path("outputs/analysis/rare_class_comparison.png")
-    plt.savefig(output_file, dpi=300, bbox_inches="tight")
-    print(f"\nRare-class chart saved to: {output_file}")
-    plt.show()
+    output_file = Path(
+        "outputs/analysis/all_emotions_metric_comparison.png"
+    )
+    output_file.parent.mkdir(parents=True, exist_ok=True)
 
+    plt.savefig(output_file, dpi=300, bbox_inches="tight")
+    print(f"\nAll-emotion comparison saved to: {output_file}")
+
+    plt.show()
 
 def analyze_rare_class_confusions():
     """Find labels associated with false positives and false negatives."""
