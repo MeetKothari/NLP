@@ -1,0 +1,17 @@
+{
+  "timestamp_utc": "2026-12-07T22:21:43.224962+00:00",
+  "dataset": "google-research-datasets/go_emotions",
+  "dataset_config": "simplified",
+  "dataset_revision_requested": null,
+  "split": "test",
+  "split_size": 5427,
+  "split_fingerprint": "cf9ffff2b11c9227",
+  "method": "per_class_tuned",
+  "zero_division": 0,
+  "model_sha256": "e33f62ed95e8789283abb13fa921113a20e557c9ca8e27a00c0440413013ce10",
+  "thresholds_sha256": "b52ca859e87725b896a5708b9733fb890fc33e131fc9aaaa20f9d72be9bb1835",
+  "code_commit": "6a6d51e7a39ba53c081c70dbd52e2cebc53700b1",
+  "python_version": "3.14.7",
+  "sklearn_version": "1.9.1",
+  "note": "Model regenerated on December 7 from the training split using the selected unigram C=3 unweighted settings and committed per-class thresholds; it is not the original saved model artifact. Its validation macro F1 was 0.4772, within 0.00004 of the saved run. The original and Hugging Face test IDs and label-ID sets matched on December 2. BERT's original Table 4 threshold setting is unconfirmed. Dataset revision was not pinned."
+}

@@ -1,0 +1,6 @@
+our_split,our_method,published_split,metric,published_bert,our_score,difference_ours_minus_bert,source
+test,per_class_tuned,test,macro_precision,0.40,0.4472917274567815,0.04729172745678145,https://aclanthology.org/2020.acl-main.372.pdf
+test,per_class_tuned,test,macro_recall,0.63,0.4846224618546904,-0.14537753814530963,https://aclanthology.org/2020.acl-main.372.pdf
+test,per_class_tuned,test,macro_f1,0.46,0.4422739926748199,-0.017726007325180093,https://aclanthology.org/2020.acl-main.372.pdf
+test,per_class_tuned,test,micro_f1,0.51,0.5168289654270962,0.006828965427096212,https://aclanthology.org/2021.findings-emnlp.219.pdf
+test,per_class_tuned,test,hamming_loss,,0.04865224143831109,,

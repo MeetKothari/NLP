@@ -8,7 +8,9 @@ This is our COMP 4420/5420 project at UMass Lowell. We're using TF-IDF and one-v
 
 The saved run selected unigrams, C = 3, no class weighting, and per-label thresholds. Its validation macro F1 is **0.4772**, compared with **0.4493** using the tuned global threshold and **0.2993** at the default 0.5 threshold. These are validation scores used for model selection, not final test results. Per-label thresholds can overfit rare classes. The full metrics and run settings are in `outputs/validation/metrics.csv` and `outputs/run_info.json`.
 
-`evaluate.py` evaluates a saved model with fixed thresholds. We have not run it on the held-out test set yet. `analyze.py` is still a placeholder for the professor-feedback analysis. The comparison CSVs have published scores but do not yet contain our final test scores.
+The held-out test evaluation is complete. Our regenerated model achieved macro F1 **0.4423**, compared with the paper's rounded BERT score of **0.46**; macro precision was **0.4473**, macro recall **0.4846**, and micro F1 **0.5168**. The comparison is a published benchmark, with thresholding and rounding differences noted below. The test results and run details are in `outputs/evaluation/test/`, and the filled comparisons are in `outputs/comparison/` and the two root comparison CSVs.
+
+The original saved model was not in Git, so we retrained the selected unigram, C=3, unweighted model on the training split and used the committed per-label thresholds. This is a regenerated model, not the original model artifact; its validation macro F1 matched the saved run within 0.00004. Joshua added professor-feedback analysis in `analyze.py`.
 
 ## Running the project
 
@@ -38,7 +40,7 @@ This reads the experiment and validation CSVs and writes `outputs/figures/staged
 - `compare_results.py` — joins our saved metrics with the published BERT scores.
 - `evaluate.py` — evaluates the saved model with fixed thresholds; `test_evaluation.py` checks the evaluator using synthetic data.
 - `plot_comparison.py` — plots aggregate and per-label comparisons.
-- `analyze.py` — placeholder for the professor-feedback analysis.
+- `analyze.py` — professor-feedback analysis of class overlap and rare emotions.
 - `requirements.txt` — training dependencies; `.gitignore` excludes environments, model files, and Parquet predictions.
 - `prof-feedback.md` — feedback about class overlap and rare emotions.
 - `goemotions_overall_comparison.csv` and `goemotions_per_label_comparison.csv` — published BERT reference scores and space for our test results.
@@ -47,6 +49,7 @@ This reads the experiment and validation CSVs and writes `outputs/figures/staged
 - `outputs/thresholds.json` and `outputs/run_info.json` — selected thresholds and settings, split fingerprints, and run metadata.
 - `outputs/figures/` — the saved tuning figure in PDF and PNG formats.
 - `outputs/comparison/` — generated overall and per-label comparisons, labeled by split and method.
+- `outputs/evaluation/test/` — final aggregate and per-label metrics and run metadata; test predictions are generated locally and ignored by Git.
 
 Training also generates `outputs/model.joblib` and `outputs/analysis/train_predictions.parquet`. Those files and the validation Parquet file are ignored by Git, so they must be generated locally. The Parquet files contain comment IDs and text, plus `y_true_<emotion>`, `y_prob_<emotion>`, and `y_pred_<emotion>` columns.
 
@@ -60,7 +63,7 @@ python evaluate.py --split validation
 
 This writes `outputs/evaluation/validation/metrics.csv`, `per_label_metrics.csv`, `predictions.parquet` (IDs, labels, probabilities and predictions), and `run_info.json` (split fingerprint, model and threshold hashes, and environment details). Existing outputs are protected unless `--overwrite` is explicitly passed. Use `--model`, `--thresholds`, `--revision`, or `--output-dir` to select different inputs or a pinned dataset revision. The fingerprint does not by itself verify that IDs or gold labels match the original paper.
 
-Once the team has fixed the final model and thresholds, run the held-out test once:
+The test has already been run. For a future evaluation after the team fixes a new model and thresholds, the commands are:
 
 ```bash
 python evaluate.py --split test --confirm-final-model
