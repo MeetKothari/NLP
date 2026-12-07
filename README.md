@@ -43,7 +43,8 @@ This reads the experiment and validation CSVs and writes `outputs/figures/staged
 - `analyze.py` — professor-feedback analysis of class overlap and rare emotions.
 - `requirements.txt` — training dependencies; `.gitignore` excludes environments, model files, and Parquet predictions.
 - `prof-feedback.md` — feedback about class overlap and rare emotions.
-- `goemotions_overall_comparison.csv` and `goemotions_per_label_comparison.csv` — published BERT reference scores and space for our test results.
+- `RESULTS_AND_INSIGHTS.md` — presentation-ready draft and notes explaining the test comparison and validation findings.
+- `goemotions_overall_comparison.csv` and `goemotions_per_label_comparison.csv` — published BERT reference scores and our held-out test results.
 - `outputs/experiments/` — configuration scores, stage comparisons and winners, threshold sweeps, and per-class threshold results.
 - `outputs/validation/` — aggregate and per-label validation metrics. Training also generates a local `predictions.parquet` here.
 - `outputs/thresholds.json` and `outputs/run_info.json` — selected thresholds and settings, split fingerprints, and run metadata.
