@@ -1,0 +1,6 @@
+metric,published_bert,our_tfidf_logistic_regression,difference_ours_minus_bert,source,notes
+macro_precision,0.40,0.4472917274567815,0.04729172745678145,https://aclanthology.org/2020.acl-main.372.pdf,Table 4; 28 labels including neutral
+macro_recall,0.63,0.4846224618546904,-0.14537753814530963,https://aclanthology.org/2020.acl-main.372.pdf,Table 4; 28 labels including neutral
+macro_f1,0.46,0.4422739926748199,-0.017726007325180093,https://aclanthology.org/2020.acl-main.372.pdf,Table 4; primary benchmark
+micro_f1,0.51,0.5168289654270962,0.006828965427096212,https://aclanthology.org/2021.findings-emnlp.219.pdf,Table 2 attributes baseline to Demszky et al.; confirm matching protocol
+hamming_loss,,0.04865224143831109,,,No published comparison entered

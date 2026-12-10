@@ -1,0 +1,22 @@
+{
+  "timestamp_utc": "2026-12-10T22:40:28.297426+00:00",
+  "model": "distilbert/distilbert-base-cased",
+  "model_revision": "6ea81172465e8b0ad3fddeed32b986cdcdcffcf0",
+  "dataset": "google-research-datasets/go_emotions",
+  "dataset_config": "simplified",
+  "dataset_revision": null,
+  "split_fingerprints": {
+    "train": "24c9d5ecb9be14f2",
+    "validation": "48197ba592215d32"
+  },
+  "seed": 42,
+  "epochs": 2,
+  "batch_size": 16,
+  "learning_rate": 2e-05,
+  "max_length": 128,
+  "device": "mps",
+  "python": "3.14.7",
+  "torch": "2.15.0",
+  "smoke": false,
+  "note": "Test was previously inspected during the baseline study; any later comparison is exploratory. Thresholds and epoch are selected using validation only."
+}

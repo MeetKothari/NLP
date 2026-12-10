@@ -1,0 +1,9 @@
+datasets>=3,<5
+joblib
+matplotlib
+numpy
+pandas
+pyarrow
+scikit-learn
+torch>=2.2
+transformers>=4.48,<5

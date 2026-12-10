@@ -1,0 +1,10 @@
+{
+  "timestamp_utc": "2026-12-10T22:40:47.422051+00:00",
+  "split": "test",
+  "split_size": 5427,
+  "split_fingerprint": "cf9ffff2b11c9227",
+  "selected_epoch": 2,
+  "thresholds": "per-class, selected on validation",
+  "comparison": "exploratory: test results were already known when this experiment was designed",
+  "note": "DistilBERT is a separate transformer and is not a reproduction of the published BERT model."
+}
