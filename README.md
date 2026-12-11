@@ -4,8 +4,6 @@ This is our COMP 4420/5420 project at UMass Lowell. We're using TF-IDF and one-v
 
 After the presentation, we also fine-tuned DistilBERT and investigated label overlap and rare classes in response to class feedback. This is a separate exploratory follow-up; the original baseline test results were already known. See [the transformer experiment](transformer-expirement/README.md) for its trained model, results, setup, and limitations.
 
-For the required deliverables and remaining packaging steps, see the [submission checklist](SUBMISSION_CHECKLIST.md).
-
 ## Where we are
 
 `train.py` trains and tunes the model using the simplified GoEmotions training and validation splits. It compares unigram, bigram, and trigram representations, then tunes the logistic regression C value and class weighting. It compares a default threshold, a validation-tuned global threshold, and per-label thresholds. The test split is not loaded by this script.
