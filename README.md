@@ -2,6 +2,10 @@
 
 This is our COMP 4420/5420 project at UMass Lowell. We're using TF-IDF and one-vs-rest logistic regression to classify emotions in Reddit comments. A comment can have more than one label, so this is a multi-label problem with 27 emotions plus neutral. We want to see how an interpretable model compares with the BERT baseline from [GoEmotions](https://aclanthology.org/2020.acl-main.372/) and which emotions are hardest to identify.
 
+After the presentation, we also fine-tuned DistilBERT and investigated label overlap and rare classes in response to class feedback. This is a separate exploratory follow-up; the original baseline test results were already known. See [the transformer experiment](transformer-expirement/README.md) for its trained model, results, setup, and limitations.
+
+For the required deliverables and remaining packaging steps, see the [submission checklist](SUBMISSION_CHECKLIST.md).
+
 ## Where we are
 
 `train.py` trains and tunes the model using the simplified GoEmotions training and validation splits. It compares unigram, bigram, and trigram representations, then tunes the logistic regression C value and class weighting. It compares a default threshold, a validation-tuned global threshold, and per-label thresholds. The test split is not loaded by this script.
@@ -44,6 +48,7 @@ This reads the experiment and validation CSVs and writes `outputs/figures/staged
 - `requirements.txt` — training dependencies; `.gitignore` excludes environments, model files, and Parquet predictions.
 - `prof-feedback.md` — feedback about class overlap and rare emotions.
 - `RESULTS_AND_INSIGHTS.md` — presentation-ready draft and notes explaining the test comparison and validation findings.
+- `transformer-expirement/` — follow-up transformer code, trained checkpoint, validation and test metrics, comparison chart, and feedback analysis.
 - `goemotions_overall_comparison.csv` and `goemotions_per_label_comparison.csv` — published BERT reference scores and our held-out test results.
 - `outputs/experiments/` — configuration scores, stage comparisons and winners, threshold sweeps, and per-class threshold results.
 - `outputs/validation/` — aggregate and per-label validation metrics. Training also generates a local `predictions.parquet` here.
@@ -92,6 +97,6 @@ Enter test scores as decimals from 0 to 1 in the `our_` columns of the two compa
 
 The BERT macro and per-label scores come from Table 4 of [Demszky et al. (2020)](https://aclanthology.org/2020.acl-main.372.pdf). The micro F1 of 0.51 is attributed to the original baseline by [Alvarez-Gonzalez et al. (2021), Table 2](https://aclanthology.org/2021.findings-emnlp.219.pdf). Published scores are rounded. Before describing the comparison as controlled 1:1, check the dataset version, test IDs, label handling, thresholds, and evaluation code against the paper. There is no published Hamming loss in our CSV; lower is better for Hamming loss, while higher is better for the other metrics.
 
-Run `python plot_comparison.py` to create preliminary validation comparison charts, or use `--split test` after generating the test comparison. The overall chart uses grouped bars; the per-label dot plot includes support counts. Validation plots explicitly say they compare validation with published test results. A confusion analysis needs predictions and gold labels, not just summary scores. We also plan to inspect high-loss training examples for overlapping labels and look more closely at rare emotions, as suggested in `prof-feedback.md`.
+Run `python plot_comparison.py` to create preliminary validation comparison charts, or use `--split test` after generating the test comparison. The overall chart uses grouped bars; the per-label dot plot includes support counts. Validation plots explicitly say they compare validation with published test results. A confusion analysis needs predictions and gold labels, not just summary scores. The completed follow-up inspection of high-loss training examples, gold-label overlap, and rare emotions is in `transformer-expirement/outputs/run/analysis/`.
 
 The [original data documentation](https://github.com/google-research/google-research/tree/master/goemotions) lists 43,410 train, 5,426 validation, and 5,427 test examples, matching the simplified split sizes. On December 2, 2026, we compared the Hugging Face simplified test data with the original [`test.tsv`](https://github.com/google-research/google-research/blob/master/goemotions/data/test.tsv): all 5,427 unique IDs and their label-ID sets matched. The Hugging Face test fingerprint was `cf9ffff2b11c9227`. This checked data alignment without scoring the test set; verify it again if the dataset changes. The [paper](https://aclanthology.org/2020.acl-main.372.pdf) describes filtering labels with only one annotator and evaluating test after finalizing the model. The [released BERT code](https://github.com/google-research/google-research/blob/master/goemotions/bert_classifier.py) defaults to a 0.3 evaluation threshold for per-label precision and recall; we have not confirmed the exact settings used for Table 4. Our per-label thresholds are tuned on validation, so the thresholding protocols differ. Check the original run settings and metric implementation before claiming an exact replication.
