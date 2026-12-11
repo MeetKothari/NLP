@@ -38,7 +38,7 @@ class EvaluationTest(unittest.TestCase):
         gold = np.zeros((4, 28), dtype=bool)
         for i, indices in enumerate(dataset["labels"]):
             gold[i, indices] = True
-        model = Pipeline([("tfidf", TfidfVectorizer()), ("clf", OneVsRestClassifier(LogisticRegression()))])
+        model = Pipeline([("tfidf", TfidfVectorizer()), ("clf", OneVsRestClassifier(LogisticRegression(C=1.0)))])
         model.fit(dataset["text"], gold)
         metadata = {"label_names": names, "thresholds": dict.fromkeys(names, 0.5), "threshold_method": "per_class_tuned", "zero_division": 0, "model_settings": {"tfidf": {"ngram_range": [1, 1]}, "logreg": {"C": 1.0}}}
         with tempfile.TemporaryDirectory() as directory:
